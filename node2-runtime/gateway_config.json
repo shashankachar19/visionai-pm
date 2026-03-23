@@ -1,0 +1,14 @@
+﻿{
+  "gateway": {
+    "port": 3000,
+    "security": "sandbox",
+    "memory_plugin": "@vectorize-io/hindsight-openclaw"
+  },
+  "hindsight": {
+    "api_key": "${HINDSIGHT_API_KEY}",
+    "persistence": "enabled"
+  },
+ "agents": {
+  "path": "../node3-agents"
+ }
+}

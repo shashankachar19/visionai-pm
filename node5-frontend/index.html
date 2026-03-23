@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisionAI PM | Live Hindsight</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        :root { --bg-deep: #060b14; --bg-mid: #0d1526; --bg-card: rgba(15, 25, 50, 0.75); --border: rgba(99, 102, 241, 0.18); --accent: #6366f1; --success: #10b981; --text: #e2e8f0; --text-dim: #64748b; --text-mid: #94a3b8; --warn: #f59e0b; --radius: 14px; --sidebar-w: 240px; }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg-deep); color: var(--text); font-family: 'Inter', sans-serif; font-size: 14px; overflow: hidden; height: 100vh; }
+        .app-wrapper { display: flex; height: 100vh; }
+        .sidebar { width: var(--sidebar-w); background: var(--bg-mid); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 24px 16px; gap: 28px; flex-shrink: 0; }
+        .logo { font-size: 20px; font-weight: 700; color: white; }
+        .logo span { color: var(--accent); }
+        .sidebar-section h4 { font-size: 11px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 10px; }
+        .progress-bar { background: #1e293b; border-radius: 99px; height: 6px; overflow: hidden; margin-bottom: 6px; }
+        .fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--success)); transition: width 0.8s ease; }
+        .sidebar-section small { color: var(--text-dim); font-size: 11px; }
+        .sidebar-footer { margin-top: auto; }
+        .ai-status { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--success); font-weight: 500; }
+        .pulse-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; animation: pulse 1.8s infinite; }
+        @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.5); } 50% { box-shadow: 0 0 0 6px rgba(16,185,129,0); } }
+        .main-content { flex: 1; display: flex; flex-direction: column; padding: 24px 28px; gap: 18px; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; }
+        .top-bar h1 { font-size: 20px; font-weight: 700; color: white; }
+        .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1; overflow: hidden; }
+        .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; overflow: hidden; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .card-header h3 { font-size: 14px; font-weight: 600; color: var(--text-mid); }
+        .stream-container { flex: 1; overflow-y: auto; padding-right: 8px; }
+        .stream-container::-webkit-scrollbar { width: 4px; }
+        .stream-container::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+        .task-item { background: rgba(255,255,255,0.03); border-left: 3px solid var(--accent); padding: 12px; margin-bottom: 10px; border-radius: 4px; animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+        .task-item strong { color: var(--accent); display: block; margin-bottom: 4px; font-size: 10px; text-transform: uppercase; }
+        .input-group { display: flex; gap: 10px; margin-top: 15px; }
+        input { flex: 1; background: #1a2333; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; color: white; outline: none; transition: border 0.2s; }
+        input:focus { border-color: var(--accent); }
+        button { background: var(--accent); color: white; border: none; border-radius: 8px; padding: 0 20px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+        button:hover { opacity: 0.9; }
+    </style>
+</head>
+<body>
+    <div class="app-wrapper">
+        <aside class="sidebar">
+            <div class="logo">Vision<span>AI</span></div>
+            <div class="sidebar-section">
+                <h4>Hackathon Progress</h4>
+                <div class="progress-bar"><div class="fill" style="width: 85%;"></div></div>
+                <small>85% Completed</small>
+            </div>
+            <div class="sidebar-section">
+                <h4>System Focus</h4>
+                <p style="font-size: 12px; color: var(--text-mid); line-height: 1.5;">Hindsight Engine: <span style="color: var(--accent);">Active</span></p>
+                <p style="font-size: 12px; color: var(--text-mid); line-height: 1.5;">Persistence: <span style="color: var(--success);">Native Mode</span></p>
+            </div>
+            <div class="sidebar-footer">
+                <div class="ai-status">
+                    <div class="pulse-dot"></div>
+                    CODEXA LIVE
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-bar">
+                <div>
+                    <h1>Hindsight Memory Dashboard</h1>
+                    <div style="color: var(--text-dim); font-size: 12px;">Live stream of multi-agent interactions via OpenClaw Native</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Live Task Stream</h3>
+                    </div>
+                    <div class="stream-container" id="live-task-stream">
+                        <div class="task-item" style="border-left-color: var(--text-dim);">
+                            <small style="color: var(--text-dim);">Awaiting live native data...</small>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <input type="text" id="userInput" placeholder="Add a new fact to memory...">
+                        <button id="submit-fact-btn">Sync</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Memory Context Load</h3>
+                    </div>
+                    <canvas id="loadChart"></canvas>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('loadChart').getContext('2d');
+        const loadChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['12:00', '12:05', '12:10', '12:15', '12:20', '12:25'],
+                datasets: [{ label: 'Token Usage', data: [12, 19, 3, 5, 2, 3], borderColor: '#6366f1', backgroundColor: 'rgba(99, 102, 241, 0.1)', fill: true, tension: 0.4 }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { display: false }, x: { grid: { display: false } } } }
+        });
+
+        // 100% Native Live API Fetch
+        async function sync() {
+            try {
+                // Fetching natively from the root API endpoint
+                const res = await fetch('/api/sessions');
+                if (!res.ok) return;
+                
+                const data = await res.json();
+                const sessionsArray = Array.isArray(data) ? data : (data.sessions || []);
+
+                if (sessionsArray.length > 0) {
+                    const activeId = sessionsArray[0].id;
+                    const msgRes = await fetch(`/api/sessions/${activeId}/messages`);
+                    if (!msgRes.ok) return;
+
+                    const msgData = await msgRes.json();
+                    const stream = document.getElementById('live-task-stream');
+                    stream.innerHTML = ''; 
+                    
+                    const messagesArray = Array.isArray(msgData) ? msgData : (msgData.messages || []);
+
+                    messagesArray.reverse().forEach(msg => {
+                        const div = document.createElement('div');
+                        div.className = 'task-item';
+                        div.style.borderLeftColor = msg.role === 'user' ? 'var(--warn)' : 'var(--accent)';
+                        div.innerHTML = `<strong>${msg.role || 'system'}</strong> <span style="white-space: pre-wrap;">${msg.content || msg.text || ''}</span>`;
+                        stream.appendChild(div);
+                    });
+                }
+            } catch (err) {
+                console.error("Live sync error:", err);
+            }
+        }
+
+        setInterval(sync, 2000);
+        sync();
+    </script>
+</body>
+</html>

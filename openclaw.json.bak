@@ -1,0 +1,14 @@
+{
+  "gateway": {
+    "mode": "local"
+  },
+  "channels": {
+    "slack": {
+      "enabled": true,
+      "groupPolicy": "allowlist",
+      "channels": {
+        "C0AMT55MWD0": { "allow": true }
+      }
+    }
+  }
+}
